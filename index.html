@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>wingo bot</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #11131c;
+            color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+        }
+
+        header,
+        .input-box,
+        .results {
+            background: #1c1f2b;
+            border: 1px solid #303344;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 28px;
+        }
+
+        header p {
+            color: #aeb4c5;
+            margin: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: #12141e;
+            border: 1px solid #41465a;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #3678f5;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 14px;
+            background: #2869e8;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e58ca;
+        }
+
+        .error {
+            color: #ff4545;
+            margin-top: 15px;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+        }
+
+        .results h2 {
+            margin-top: 0;
+        }
+
+        .decision {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 30px 0 10px;
+        }
+
+        .big {
+            color: #00df65;
+        }
+
+        .small {
+            color: red;
+        }
+
+        .wait {
+            color: #f5f5f5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>WINGO BOT</h1>
+            <p>Enter 10 digits and get the Prediction</p>
+        </header>
+
+        <div class="input-box">
+
+            <label for="numbers">Enter first 10 digits of the Chart</label>
+
+            <input type="text" id="numbers" maxlength="10" inputmode="numeric" placeholder="Enter the digits here...">
+
+            <button onclick="calculateResult()">PREDICT</button>
+
+            <p id="error" class="error"></p>
+
+        </div>
+
+        <div class="results" id="results">
+
+            <h2>--- PREDICTION ---</h2>
+
+            <div class="decision" id="decision"></div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        function reduceToSingleDigit(n) {
+
+            while (n >= 10) {
+                n = String(n)
+                    .split("")
+                    .reduce((sum, ch) => sum + Number(ch), 0);
+            }
+
+            return n;
+        }
+
+
+        function calculateResult() {
+
+            const numbers = document.getElementById("numbers").value.trim();
+
+            const error = document.getElementById("error");
+            const results = document.getElementById("results");
+
+            error.textContent = "";
+            results.style.display = "none";
+
+            if (numbers.length !== 10 || !/^\d+$/.test(numbers)) {
+                error.textContent = "Please enter exactly 10 digits!";
+                return;
+            }
+
+            const digits = [...numbers].map(Number);
+
+
+            // SYSTEM 1
+
+            const firstDiff = Math.abs(digits[0] - digits[1]);
+            const lastDiff = Math.abs(digits[8] - digits[9]);
+
+            const rawResult1 = firstDiff + lastDiff;
+
+            const val1 = reduceToSingleDigit(rawResult1);
+
+            const system1 = val1 > 4 ? "BIG" : "SMALL";
+
+
+            // SYSTEM 2
+
+            const rawTotal2 = digits.slice(0, 5)
+                .reduce((sum, digit) => sum + digit, 0);
+
+            const val2 = reduceToSingleDigit(rawTotal2);
+
+            const system2 = val2 > 4 ? "BIG" : "SMALL";
+
+
+            // FINAL RESULT
+
+            const rawFinal = val1 + val2;
+
+            const finalDigit = reduceToSingleDigit(rawFinal);
+
+            let decision;
+
+            if (system1 === system2) {
+                decision = system1;
+            } else {
+                decision = "WAIT FOR THE NEXT ROUND";
+            }
+
+
+            // DISPLAY ONLY FINAL RESULT
+
+            const decisionElement = document.getElementById("decision");
+
+            decisionElement.textContent = decision;
+
+            decisionElement.className = "decision " +
+                (decision === "BIG" ? "big" :
+                    decision === "SMALL" ? "small" : "wait");
+
+            results.style.display = "block";
+
+        }
+
+    </script>
+
+</body>
+
+</html>
